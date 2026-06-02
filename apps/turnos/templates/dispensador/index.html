@@ -1,0 +1,174 @@
+<!-- chat/templates/chat/room.html -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    {% load static %}
+    <meta charset="utf-8" />
+    <title>Tickets</title>
+
+    <link href="{% static 'css/bootstrap.css' %}" rel="stylesheet" />
+    <link href="{% static 'css/wizard-boostrap.css' %}" rel="stylesheet" />
+</head>
+
+<body style="background-color: #ffff;">
+    <!-- MultiStep Form -->
+    <div class="container-fluid" style="background-color: #ffff;">
+        <div class="row justify-content-center mt-0" style="background-color: #ffff;">
+            <div class="col-11 col-sm-9 col-md-7 col-lg-8 text-center p-0 mt-3 mb-2">
+                <div class="card px-0 pt-4 pb-0 mt-3 mb-3" style="background-color: #ffff;">
+                    <div class="row justify-content-center">
+                        <img src="{% static 'img/logo.png' %}" style="width: 80%;" class="img-fluid" alt="...">
+                    </div>
+                    <hr style="color: #333;">
+                    <div class="row" style="background-color: #fff;">
+                        <div class="col-md-12 mx-0" style="background-color: #ffff;">
+                            <form id="msform" style="background-color: #ffff;">
+                                <fieldset id="field1" style="background-color: #fff;">
+                                    <h2 class="fs-title" style="color: #333;">Tipo de Servicio</h2>
+                                    <hr style="color: #333;">
+                                    <input type="button" id="message-submit-caja" name="caja" class="next action-button"
+                                    value="CAJA" />
+                                    <br>
+                                    <br>
+                                    <input type="button" id="message-submit-plataforma" name="plataforma"
+                                    class="next action-button" value="PLATAFORMA" />
+                                    <br>
+                                    <br>
+                                    <input type="button" id="message-submit-fraccionamiento" name="fraccionamiento"
+                                    class="action-button" value="FRACCIONAMIENTO" />
+                                </fieldset>
+                                <fieldset id="field2">
+                                    <h2 class="fs-title">Seleccione el Tipo de Cliente:</h2>
+                                    <hr style="color: #333;">
+                                    <input type="button" id="message-submit-normal" name="normal"
+                                        class="previous action-button" value="NORMAL" />
+                                    <input type="button" id="message-submit-tercera" name="tercera"
+                                        class="previous action-button" value="TERCERA EDAD" />
+                                    <input type="button" id="message-submit-embarazada" name="embarazada"
+                                        class="previous action-button" value="EMBARAZADA" />
+                                    <input type="button" id="message-submit-discapacidad" name="discapacidad"
+                                        class="previous action-button" value="DISCAPACIDAD" />
+                                </fieldset>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align: center; font-size: 2vmin;">
+                    <span>&#169 2021 | Cooperativa de Ahorro y Crédito Abierta Comarapa R.L.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p>{{ canal_name|json_script:"room-name" }}</p>
+    <script>
+        const roomName = JSON.parse(document.getElementById('room-name').textContent);
+        var tipo_cliente = "";
+        var tipo_servicio = "";
+        var str_servicio = "";
+        var str_cliente = "";
+
+        const turnosocket = new WebSocket(
+            'ws://'
+            + window.location.host
+            + '/ws/dispensador/'
+            + roomName
+            + '/'
+        );
+        turnosocket.onclose = function (e) {
+            window.location.reload();
+            console.error('Socket dejo de funcionar');
+        };
+        function recargar() {
+            window.location.reload();
+        }
+        let idTimer
+        document.querySelector('#message-submit-caja').onclick = function (e) {
+            tipo_servicio = 1;
+            str_servicio = "caja";
+            idTimer = setTimeout(recargar,5000);
+        }
+        document.querySelector('#message-submit-plataforma').onclick = function (e) {
+            tipo_servicio = 2;
+            str_servicio = "plataforma"
+            idTimer = setTimeout(recargar,5000);
+        }
+        document.querySelector('#message-submit-fraccionamiento').onclick = function (e) {
+            tipo_servicio = 3;
+            tipo_cliente = 3;
+            str_servicio = "fraccionamiento";
+            str_cliente = "normal"
+            enviarinformacion(tipo_cliente, tipo_servicio)
+        }
+        document.querySelector('#message-submit-normal').onclick = function (e) {
+            tipo_cliente = 3;
+            str_cliente = "normal";
+            enviarinformacion(tipo_cliente, tipo_servicio)
+            clearTimeout(idTimer);
+        };
+        document.querySelector('#message-submit-tercera').onclick = function (e) {
+            tipo_cliente = 0;
+            str_cliente = "teredad";
+            enviarinformacion(tipo_cliente, tipo_servicio)
+            clearTimeout(idTimer);
+        };
+        document.querySelector('#message-submit-embarazada').onclick = function (e) {
+            tipo_cliente = 1;
+            str_cliente = "embarazada";
+            enviarinformacion(tipo_cliente, tipo_servicio)
+            clearTimeout(idTimer);
+        };
+        document.querySelector('#message-submit-discapacidad').onclick = function (e) {
+            tipo_cliente = 2;
+            str_cliente = "discapacidad";
+            enviarinformacion(tipo_cliente, tipo_servicio)
+            clearTimeout(idTimer);
+        };
+
+        function enviarinformacion(int_cliente, int_servicio) {
+            bloquearbtn();
+            var parameters = new FormData()
+            parameters.append('int_servicio', tipo_servicio)
+            parameters.append('int_tipocliente', tipo_cliente)
+            $.ajax({
+                type: 'POST',
+                url: '{% url "nuevo_ticket" %}',
+                data: parameters,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+            }).done(function (data) {
+                var impresion = window.open('','_blank');
+                impresion.document.write('<head><style>html,body{margin:0px; padding:0px: height: 2cm;width: 7cm;}</style></head><body style="text-align:center">');
+                impresion.document.write('<label style="font-size:8pt; text-align:left; float:left;">'+data.fecha_solicitud+'</label><br>');
+                impresion.document.write('<label style="font-size:8pt;">'+data.nombre_institucion+' - '+data.nombre_agencia+'</label><br>');
+                impresion.document.write('<label style="font-size:16pt;font-weight: bold;">'+data.ticket_dato+'</label><br>');
+                impresion.document.write('<label style="font-size:8pt;">'+data.informacion_ticket+'</label>');
+                impresion.document.write('</body>');
+                setTimeout(function () { impresion.window.print(); }, 500);
+                impresion.window.onfocus = function () { setTimeout(function () { impresion.window.close(); }, 2000); }
+                setTimeout(habilitarbtn,5000);
+                turnosocket.send(JSON.stringify({
+                    'message': 'nuevo ticket',
+                    'action': str_servicio +"_"+str_cliente,
+                }))
+            });
+        }
+    </script>
+    <script>
+        function bloquearbtn(){
+            document.getElementById('message-submit-caja').setAttribute('disabled',"");
+            document.getElementById('message-submit-plataforma').setAttribute('disabled',"");
+            document.getElementById('message-submit-fraccionamiento').setAttribute('disabled',"");
+        }
+        function habilitarbtn(){
+            document.getElementById('message-submit-caja').removeAttribute('disabled');
+            document.getElementById('message-submit-plataforma').removeAttribute('disabled');
+            document.getElementById('message-submit-fraccionamiento').removeAttribute('disabled');
+        }
+    </script>
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+    <script src="{% static 'js/wizard-boostrap.js' %}"></script>
+</body>
+
+</html>

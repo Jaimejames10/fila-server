@@ -1,0 +1,612 @@
+<!-- chat/templates/chat/room.html -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Gestión de Tickets</title>
+    {% load static %}
+    <link href="{% static 'css/bootstrap.css' %}" rel="stylesheet" />
+    <link href="{% static 'micss/iconos.css' %}" rel="stylesheet">
+    <link href="{% static 'micss/micss.css' %}" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container-fluid">
+        <nav class="navbar navbar-light bg-light">
+            <div class="container-fluid">
+                <img src="{% static 'img/logo.png' %}" alt="Logo Comarapa" style="width: 20%;">
+                <div class="d-flex">
+                    <a href="{% url 'logout' %}"><span class="material-icons"
+                            style="padding-left: 5%;">logout</span></a>
+                </div>
+            </div>
+        </nav>
+        <div class="row">
+            <div class="col-sm-8">
+                <div class="card">
+                    <div class="card-header">
+                        Informacion de Cola
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <select class="form-select form-select-sm" id="tipoServicio" aria-label=".form-select-sm example" disabled>
+                                    <option {% if user.usuario_area.area_descripcion == "CAJAS" %} selected {% endif %} value="1">CAJA</option>
+                                    <option {% if user.usuario_area.area_descripcion == "PLATAFORMA" %} selected {% endif %} value="2">PLATAFORMA</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <h4 id="reloj"></h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <table class="table">
+                                <thead style="text-align: center;">
+                                    <tr>
+                                        <th>Cliente</th>
+                                        <th>Cantidad en Cola</th>
+                                        <th>Hora de Solicitud</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody style="text-align: center;">
+                                    {% if user.usuario_area.area_descripcion == "CAJAS" %}
+                                    <tr>
+                                        <th>Fraccionamiento</th>
+                                        <th><h6 id="fraccionamiento">{{cant_normal_fraccionamiento}}</h6></th>
+                                        <th><h6 id="tiempo_fraccionamiento">{{tiempo_normal_frac_caja}}</h6></th>
+                                        <th><input id="btnllamarF" type="button" class="btn btn-success"
+                                            onclick="llamar(3,3,'fraccionamiento_normal')" value="Llamar"></th>
+                                    </tr>
+                                    <tr>
+                                        <th>Normal</th>
+                                        <th><h6 id="normal">{{cant_normal_caja}}</h6></th>
+                                        <th><h6 id="tiempo_normal">{{tiempo_normal_caja}}</h6></th>
+                                        <th><input id="btnllamarN" type="button" class="btn btn-success"
+                                            onclick="llamar(3,1,'caja_normal')" value="Llamar"></th>
+                                    </tr>
+                                    <tr>
+                                        <th>Tercera Edad</th>
+                                        <th><h6 id="teredad">{{cant_teredad_caja}}</h6></th>
+                                        <th><h6 id="tiempo_teredad">{{tiempo_teredad_caja}}</h6></th>
+                                        <th><input id="btnllamarT" type="button" class="btn btn-success"
+                                            onclick="llamar(0,1,'caja_teredad')" value="Llamar"></th>
+                                    </tr>
+                                    <tr>
+                                        <th>Embarazada</th>
+                                        <th><h6 id="embarazada">{{cant_embarazada_caja}}</h6></th>
+                                        <th><h6 id="tiempo_embarazada">{{tiempo_embarazada_caja}}</h6></th>
+                                        <th><input id="btnllamarE" type="button" class="btn btn-success"
+                                            onclick="llamar(1,1,'caja_embarazada')" value="Llamar"></th>
+                                    </tr>
+                                    <tr>
+                                        <th>Discapacidad</th>
+                                        <th><h6 id="discapacidad">{{cant_discapacidad_caja}}</h6></th>
+                                        <th><h6 id="tiempo_discapacidad">{{tiempo_discapacidad_caja}}</h6></th>
+                                        <th><input id="btnllamarD" type="button" class="btn btn-success"
+                                            onclick="llamar(2,1,'caja_discapacidad')" value="Llamar"></th>
+                                    </tr>
+                                    {% elif user.usuario_area.area_descripcion == "PLATAFORMA" %}
+                                    <tr>
+                                        <th>Normal</th>
+                                        <th><h6 id="normal">{{cant_normal_plataforma}}</h6></th>
+                                        <th><h6 id="tiempo_normal">{{tiempo_normal_pltf}}</h6></th>
+                                        <th><input id="btnllamarN" type="button" class="btn btn-success"
+                                            onclick="llamar(3,2,'plataforma_normal')" value="Llamar"></th>
+                                    </tr>
+                                    <tr>
+                                        <th>Tercera Edad</th>
+                                        <th><h6 id="teredad">{{cant_teredad_plataforma}}</h6></th>
+                                        <th><h6 id="tiempo_teredad">{{tiempo_teredad_pltf}}</h6></th>
+                                        <th><input id="btnllamarT" type="button" class="btn btn-success"
+                                            onclick="llamar(0,2,'plataforma_teredad')" value="Llamar"></th>
+                                    </tr>
+                                    <tr>
+                                        <th>Embarazada</th>
+                                        <th><h6 id="embarazada">{{cant_embarazada_plataforma}}</h6></th>
+                                        <th><h6 id="tiempo_embarazada">{{tiempo_embarazada_pltf}}</h6></th>
+                                        <th><input id="btnllamarE" type="button" class="btn btn-success"
+                                            onclick="llamar(1,2,'plataforma_embarazada')" value="Llamar"></th>
+                                    </tr>
+                                    <tr>
+                                        <th>Discapacidad</th>
+                                        <th><h6 id="discapacidad">{{cant_discapacidad_plataforma}}</h6></th>
+                                        <th><h6 id="tiempo_discapacidad">{{tiempo_discapacidad_pltf}}</h6></th>
+                                        <th><input id="btnllamarD" type="button" class="btn btn-success"
+                                            onclick="llamar(2,2,'plataforma_discapacidad')" value="Llamar"></th>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="row">
+                            <div class="col-sm">
+                                <p> <i class="material-icons">person</i>Usuario: {{user.username}}
+                                <input type="hidden" id="codigousuario" value="{{user.username}}">
+                                <input type="hidden" id="areausuario" value="{{user.usuario_area}}">
+                                <input type="hidden" id="id_ticket" value="{{id_ticket}}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm">
+                                <h5>Ticket:</h5>
+                                <h4 id="ticket"></h4>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-4 col-md-4">
+                                <div class="row">
+                                    <input id="btniniciar" type="button" class="btn btn-success" value="Iniciar Atención" onclick="inicarAtencion()" disabled />
+                                </div>
+                                <br>
+                                <div class="row">
+                                    <input id="btnfin" type="button" class="btn btn-success" onclick="finatencion()" value="Fin de Atención" disabled>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-4 col-md-4">
+                                <div class="row">
+                                    <input id="btnrellamar" type="button" class="btn btn-success" onclick="rellamar()" value="Rellamar" disabled>
+                                </div>
+                                <br>
+                                <div class="row">
+                                    <input id="btnabandono" type="button" class="btn btn-success" onclick="abandono()" value="Abandonó" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p>{{ canal_name|json_script:"room-name" }}</p>
+    </div>
+    <footer>
+        <div style="text-align: center; font-size: 2vmin;">
+            <span>&#169 2021 | Cooperativa de Ahorro y Crédito Abierta Comarapa R.L.</span>
+        </div>
+    </footer>
+    <script>
+        const roomName = JSON.parse(document.getElementById('room-name').textContent);
+
+        const turnosocket = new WebSocket(
+            'ws://'
+            + window.location.host
+            + '/ws/cliente/'
+            + roomName
+            + '/'
+        );
+
+        function verificar_cantidad(servicio){
+            if(servicio == '1' || servicio == '3'){
+                if(document.getElementById('fraccionamiento').textContent == '0'){
+                document.getElementById('btnllamarF').setAttribute('disabled',"");
+                }
+                else{
+                    document.getElementById('btnllamarF').removeAttribute('disabled',"");
+                }
+                if(document.getElementById('normal').textContent == '0'){
+                    document.getElementById('btnllamarN').setAttribute('disabled', "");
+                }
+                else{
+                    document.getElementById('btnllamarN').removeAttribute('disabled');
+                }
+                if(document.getElementById('teredad').textContent == '0'){
+                    document.getElementById('btnllamarT').setAttribute('disabled', "");
+                }
+                else{
+                    document.getElementById('btnllamarT').removeAttribute('disabled');
+                }
+                if(document.getElementById('embarazada').textContent == '0'){
+                    document.getElementById('btnllamarE').setAttribute('disabled', "");
+                }
+                else{
+                    document.getElementById('btnllamarE').removeAttribute('disabled');
+                }
+                if(document.getElementById('discapacidad').textContent == '0'){
+                    document.getElementById('btnllamarD').setAttribute('disabled',"");
+                }
+                else{
+                    document.getElementById('btnllamarD').removeAttribute('disabled');
+                }
+            }
+
+            if(servicio == '2'){
+                if(document.getElementById('normal').textContent == '0'){
+                document.getElementById('btnllamarN').setAttribute('disabled', "");
+                }
+                else{
+                    document.getElementById('btnllamarN').removeAttribute('disabled');
+                }
+                if(document.getElementById('teredad').textContent == '0'){
+                    document.getElementById('btnllamarT').setAttribute('disabled', "");
+                }
+                else{
+                    document.getElementById('btnllamarT').removeAttribute('disabled');
+                }
+                if(document.getElementById('embarazada').textContent == '0'){
+                    document.getElementById('btnllamarE').setAttribute('disabled', "");
+                }
+                else{
+                    document.getElementById('btnllamarE').removeAttribute('disabled');
+                }
+                if(document.getElementById('discapacidad').textContent == '0'){
+                    document.getElementById('btnllamarD').setAttribute('disabled',"");
+                }
+                else{
+                    document.getElementById('btnllamarD').removeAttribute('disabled');
+                }
+            }
+        }
+        document.addEventListener("DOMContentLoaded", verificar_cantidad(document.getElementById('tipoServicio').value));
+
+        function habilitarAccion(servicio) {
+            if(servicio == '1' || servicio == '3'){
+
+                document.getElementById('btnllamarF').setAttribute('disabled',"");
+                document.getElementById('btnllamarN').setAttribute('disabled',"");
+                document.getElementById('btnllamarT').setAttribute('disabled',"");
+                document.getElementById('btnllamarE').setAttribute('disabled',"");
+                document.getElementById('btnllamarD').setAttribute('disabled',"");
+                document.getElementById('btnrellamar').removeAttribute('disabled')
+                document.getElementById('btnabandono').removeAttribute('disabled')
+                document.getElementById('btniniciar').removeAttribute('disabled')
+            }
+            else{
+                if(servicio == '2'){
+                    document.getElementById('btnllamarN').setAttribute('disabled',"");
+                    document.getElementById('btnllamarT').setAttribute('disabled',"");
+                    document.getElementById('btnllamarE').setAttribute('disabled',"");
+                    document.getElementById('btnllamarD').setAttribute('disabled',"");
+                    document.getElementById('btnrellamar').removeAttribute('disabled');
+                    document.getElementById('btnabandono').removeAttribute('disabled')
+                    document.getElementById('btniniciar').removeAttribute('disabled');
+                }                
+            } 
+        }
+
+        function llamar(tipocliente,intservicio,action) {
+            codigousuario = document.getElementById('codigousuario').value;
+            areausuario = document.getElementById('areausuario').value;
+            var parameters = new FormData()
+            parameters.append('servicio', intservicio)
+            parameters.append('tipocliente', tipocliente)
+            parameters.append('codigousuario', codigousuario)
+            parameters.append('areausuario',areausuario)
+            parameters.append('action',action)
+            $.ajax({
+                type: 'POST',
+                url: '{% url "llamar_ticket" %}',
+                data: parameters,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+
+            }).done(function (data) {
+                if (data.error == 'error'){
+                    alert(data.info_error)
+                    document.getElementById('btnrellamar').setAttribute('disabled',"")
+                    document.getElementById('btnrellamar').setAttribute('disabled', "")
+                    document.getElementById('btnabandono').setAttribute('disabled',"")
+                    document.getElementById('btniniciar').setAttribute('disabled', "")
+                    document.getElementById('btnfin').setAttribute('disabled', "")
+                    verificar_cantidad(intservicio);
+                }
+                else
+                {
+                    habilitarAccion(intservicio);
+                    document.getElementById('ticket').innerText = data.datos;
+                    document.getElementById('id_ticket').value = data.id_ticket;
+                    turnosocket.send(JSON.stringify({
+                        'ticket': data.datos,
+                        'usuario': codigousuario,
+                        'action':data.action,
+                    }))
+                }
+            }).fail(function(data){
+                alert('error')
+            })
+        }
+        function inicarAtencion() {
+            document.getElementById('btnrellamar').setAttribute('disabled',"")
+            document.getElementById('btnabandono').setAttribute('disabled',"")
+            document.getElementById('btnfin').removeAttribute('disabled')
+
+            idticket = document.getElementById('id_ticket').value;
+            var parameters = new FormData()
+            parameters.append('id_ticket', idticket);
+            $.ajax({
+                type: 'POST',
+                url: '{% url "inicar_atencion" %}',
+                data: parameters,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+            }).done(function (data) {
+                document.getElementById('btniniciar').setAttribute('disabled',"")
+            })
+        }
+
+        function finatencion() {
+
+            idticket = document.getElementById('id_ticket').value
+            var parameters = new FormData()
+            parameters.append('id_ticket', idticket);
+            $.ajax({
+                type: 'POST',
+                url: '{% url "fin_atencion" %}',
+                data: parameters,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+            }).done(function (data) {
+                document.getElementById('btniniciar').setAttribute('disabled',"")
+                document.getElementById('btnrellamar').setAttribute('disabled', "")
+                document.getElementById('btnabandono').setAttribute('disabled',"")
+                document.getElementById('btnfin').setAttribute('disabled', "")
+                
+                var_servicio = document.getElementById('tipoServicio').value;
+                verificar_cantidad(var_servicio);
+            })
+        }
+
+        function rellamar(){
+            id_ticket = document.getElementById('id_ticket').value;
+            var parameters = new FormData()
+            parameters.append('id_ticket',id_ticket);
+            $.ajax({
+                type:'POST',
+                url:'{% url "rellamar" %}',
+                data:parameters,
+                dataType:'json',
+                processData:false,
+                contentType:false,
+            }).done(function(data){
+                document.getElementById('ticket').innerText = data.dato;
+                document.getElementById('id_ticket').value = data.id_ticket;
+                turnosocket.send(JSON.stringify({
+                    'ticket': data.dato,
+                    'usuario': codigousuario,
+                    'action':'rellamar',
+                }))
+            })
+        }
+        function abandono(){
+            document.getElementById('btnabandono').setAttribute('disabled',"")
+            id_ticket = document.getElementById('id_ticket').value;
+            var parameters = new FormData()
+            parameters.append('id_ticket',id_ticket);
+            $.ajax({
+                type:'POST',
+                url:'{% url "abandono" %}',
+                data:parameters,
+                dataType:'json',
+                processData:false,
+                contentType:false,
+            }).done(function(data){
+                document.getElementById('btniniciar').setAttribute('disabled',"")
+                document.getElementById('btnrellamar').setAttribute('disabled', "")
+                document.getElementById('btnfin').setAttribute('disabled', "")
+                
+                var_servicio = document.getElementById('tipoServicio').value;
+                verificar_cantidad(var_servicio);
+            })
+        }
+
+    </script>
+    {% if user.usuario_area.area_descripcion == "CAJAS" %}
+    <script>
+        turnosocket.onmessage = function (e) {
+            const data = JSON.parse(e.data);
+            if (data.message === 'nuevo ticket') {
+                var parameters = new FormData()
+                parameters.append('action',data.action)
+                $.ajax({
+                    type:'POST',
+                    url: '{% url "cant_ticket" %}',
+                    data:parameters,
+                    dataType:'json',
+                    processData:false,
+                    contentType:false,
+                }).done(function (data) {
+                    console.log(data.cant_normal_caja)
+                    // if(data.action == 'caja_normal'){
+                        document.getElementById('normal').innerText = data.cant_normal_caja;
+                        document.getElementById('tiempo_normal').innerText = data.tiempo_normal_caja;
+                    //}
+                    //if(data.action == 'fraccionamiento_normal'){
+                        document.getElementById('fraccionamiento').innerText = data.cant_normal_fraccionamiento
+                        document.getElementById('tiempo_fraccionamiento').innerText = data.tiempo_normal_frac_caja;
+
+                    //}
+                    //if(data.action == 'caja_teredad'){
+                        document.getElementById('teredad').innerText = data.cant_teredad_caja;
+                        document.getElementById('tiempo_teredad').innerText = data.tiempo_teredad_caja;
+
+                    //}
+                   // if(data.action == 'caja_embarazada'){
+                        document.getElementById('embarazada').innerText = data.cant_embarazada_caja;
+                        document.getElementById('tiempo_embarazada').innerText = data.tiempo_embarazada_caja;
+
+                   // }
+                    //if(data.action == 'caja_discapacidad'){
+                        document.getElementById('discapacidad').innerText = data.cant_discapacidad_caja;
+                        document.getElementById('tiempo_discapacidad').innerText = data.tiempo_discapacidad_caja;
+                   // }
+                    verificar_cantidad(document.getElementById('tipoServicio').value);
+                })
+            }
+            if (data.solicitud === 'llamado') {
+                var parameters = new FormData()
+                parameters.append('action',data.action)
+                $.ajax({
+                    type:'POST',
+                    url: '{% url "cant_ticket" %}',
+                    data:parameters,
+                    dataType:'json',
+                    processData:false,
+                    contentType:false,
+                }).done(function (data) {
+                    //if(data.action == 'caja_normal'){
+                        document.getElementById('normal').innerText = data.cant_normal_caja;
+                        document.getElementById('tiempo_normal').innerText = data.tiempo_normal_caja;
+                   // }
+                    //if(data.action == 'fraccionamiento_normal'){
+                        document.getElementById('fraccionamiento').innerText = data.cant_normal_fraccionamiento
+                        document.getElementById('tiempo_fraccionamiento').innerText = data.tiempo_normal_frac_caja;
+
+                   // }
+                   // if(data.action == 'caja_teredad'){
+                        document.getElementById('teredad').innerText = data.cant_teredad_caja;
+                        document.getElementById('tiempo_teredad').innerText = data.tiempo_teredad_caja;
+
+                   // }
+                   // if(data.action == 'caja_embarazada'){
+                        document.getElementById('embarazada').innerText = data.cant_embarazada_caja;
+                        document.getElementById('tiempo_embarazada').innerText = data.tiempo_embarazada_caja;
+
+                   // }
+                   // if(data.action == 'caja_discapacidad'){
+                        document.getElementById('discapacidad').innerText = data.cant_discapacidad_caja;
+                        document.getElementById('tiempo_discapacidad').innerText = data.tiempo_discapacidad_caja;
+                    //}
+                })
+            }
+        };
+
+        turnosocket.onclose = function (e) {
+            window.location.href = "/logout/";
+            console.error('Chat socket closed unexpectedly');
+        };
+    </script>
+    {% elif user.usuario_area.area_descripcion == "PLATAFORMA" %}
+    <script>
+        turnosocket.onmessage = function (e) {
+            const data = JSON.parse(e.data);
+            if (data.message === 'nuevo ticket') {
+                var parameters = new FormData()
+                parameters.append('action',data.action)
+                $.ajax({
+                    type:'POST',
+                    url: '{% url "cant_ticket" %}',
+                    data:parameters,
+                    dataType:'json',
+                    processData:false,
+                    contentType:false,
+                }).done(function (data) {
+                    //if(data.action == 'plataforma_normal'){
+                        document.getElementById('normal').innerText = data.cant_normal_plataforma;
+                        document.getElementById('tiempo_normal').innerText = data.tiempo_normal_pltf;
+                    //}
+                    //if(data.action == 'plataforma_teredad'){
+                        document.getElementById('teredad').innerText = data.cant_teredad_plataforma;
+                        document.getElementById('tiempo_teredad').innerText = data.tiempo_teredad_pltf;
+                    //}
+                    //if(data.action == 'plataforma_embarazada'){
+                        document.getElementById('embarazada').innerText = data.cant_embarazada_plataforma;
+                        document.getElementById('tiempo_embarazada').innerText = data.tiempo_embarazada_pltf;
+                    //}
+                    //if(data.action == 'plataforma_discapacidad'){
+                        document.getElementById('discapacidad').innerText = data.cant_discapacidad_plataforma;
+                        document.getElementById('tiempo_discapacidad').innerText = data.tiempo_discapacidad_pltf;
+                    //}
+                    verificar_cantidad(document.getElementById('tipoServicio').value);
+                })
+            }
+            if (data.solicitud === 'llamado') {
+                var parameters = new FormData()
+                console.log(data.action);
+                parameters.append('action',data.action)
+                $.ajax({
+                    type:'POST',
+                    url: '{% url "cant_ticket" %}',
+                    data:parameters,
+                    dataType:'json',
+                    processData:false,
+                    contentType:false,
+                }).done(function (data) {
+                    //if(data.action == 'plataforma_normal'){
+                        document.getElementById('normal').innerText = data.cant_normal_plataforma;
+                        document.getElementById('tiempo_normal').innerText = data.tiempo_normal_pltf;
+                    //}
+                    //if(data.action == 'plataforma_teredad'){
+                        document.getElementById('teredad').innerText = data.cant_teredad_plataforma;
+                        document.getElementById('tiempo_teredad').innerText = data.tiempo_teredad_pltf;
+                    //}
+                    //if(data.action == 'plataforma_embarazada'){
+                        document.getElementById('embarazada').innerText = data.cant_embarazada_plataforma;
+                        document.getElementById('tiempo_embarazada').innerText = data.tiempo_embarazada_pltf;
+                    //}
+                    //if(data.action == 'plataforma_discapacidad'){
+                        document.getElementById('discapacidad').innerText = data.cant_discapacidad_plataforma;
+                        document.getElementById('tiempo_discapacidad').innerText = data.tiempo_discapacidad_pltf;
+                    //}
+                })
+            }
+        };
+
+        turnosocket.onclose = function (e) {
+            window.location.href = "/logout/";
+            console.error('Chat socket closed unexpectedly');
+        };
+    </script>
+    {% endif %}
+
+    <script>
+        /**
+         * Muestra la hora del 
+         * servidor en tiempo real 
+         * en el formato de 12 horas
+         */
+        const HORA = () => {
+
+        // Constante que almacena el id del elemento donde
+        // se va a mostrar el reloj
+        const ID_ELEMENT = document.getElementById("reloj");
+
+        // Función que añade un cero a la izquierda
+        // a la hora, minutos y segundos cuando el
+        // valor de estos es inferior a 10 
+        const CERO = n => n = n < 10 ? "0"+n: n;
+        let hora, minutos, segundos, meridiano;
+
+        // Funcion que retorna el Reloj
+        const RELOJ = () => {
+            const DATE = new Date();
+            hora = DATE.getHours();
+            minutos = DATE.getMinutes();
+            segundos = DATE.getSeconds();
+
+            // Determinar el meridiano
+            meridiano = hora < 12 ? "am" : "pm";
+
+            return (
+                ID_ELEMENT.textContent = 
+                `${CERO(hora)}:${CERO(minutos)}:${CERO(segundos)} ${meridiano}`
+            );
+        }
+
+        // Llama a la función RELOJ cada segundo
+        // para que se vaya actualizando la hora
+        return setInterval(RELOJ, 1000);
+        }
+
+        // Llama a la funcion HORA cuando el DOM se haya cargado
+        document.addEventListener("DOMContentLoaded", HORA);
+    </script>
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+</body>
+
+</html>

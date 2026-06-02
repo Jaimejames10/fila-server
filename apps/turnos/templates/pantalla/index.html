@@ -1,0 +1,228 @@
+<!-- chat/templates/chat/room.html -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    {%load static%}
+
+    <meta charset="utf-8" />
+    <title>Gestión de Tickets</title>
+
+    <link href="{% static 'css/bootstrap.css' %}" rel="stylesheet" />
+    <link href="{% static 'micss/iconos.css' %}" rel="stylesheet">
+    <link rel="shortcut icon" href="#">
+    <style>
+        .parpadea {
+            animation-name: parpadeo;
+            animation-duration: 2s;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+
+            -webkit-animation-name: parpadeo;
+            -webkit-animation-duration: 2s;
+            -webkit-animation-timing-function: linear;
+            -webkit-animation-iteration-count: infinite;
+        }
+
+        @-moz-keyframes parpadeo {
+            0% {
+                opacity: 1.0;
+            }
+
+            50% {
+                opacity: 0.0;
+            }
+
+            100% {
+                opacity: 1.0;
+            }
+        }
+
+        @-webkit-keyframes parpadeo {
+            0% {
+                opacity: 1.0;
+            }
+
+            50% {
+                opacity: 0.0;
+            }
+
+            100% {
+                opacity: 1.0;
+            }
+        }
+
+        @keyframes parpadeo {
+            0% {
+                opacity: 1.0;
+            }
+
+            50% {
+                opacity: 0.0;
+            }
+
+            100% {
+                opacity: 1.0;
+            }
+        }
+
+        .h {
+            width: 100%;
+            height: 70vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        video {
+            width: 100%;
+            height: 520px; /*ajusta la altura de acuerdo al tamaño de la pantalla de video*/
+            top: 0;
+            left: 0;
+            object-fit: fill;
+        }
+    </style>
+</head>
+
+<body style="background-color: #333;">
+    <div class="" style="padding: 0; margin: 0 0 0 0; width: 100%;">
+        <div class="row" style="margin: 0 0 0 0; width: 100%;">
+            <div class="col-sm-12 col-md-12" style="margin: 0 0 0 0;width: 100%;">
+                <div style="margin: 0 0 0 0; width: 100%;">
+                    <video src="/static/media/video/Ciudad_Digital_Tarija.mp4" id="listvideo" autoplay="autoplay"
+                        controls playsinline preload="auto">
+                </div>
+            </div>
+            <div class="row" style="margin: 0 auto 0 auto;">
+                <div class="col-sm">
+                    <div class="row" style="border: 1px solid white; border-radius: 5px;">
+                        <div class="col-sm-5" style="margin: 0px;  padding: 0px;">
+                            <h1 style="font-size: 70px; color: orangered; text-align: center;" id="label1" class="parpadea"></h1>
+                        </div>
+                        <div class="col-sm-1" style="margin: auto 0 auto 0; padding: 0px;">
+                            <span style="font-size: 30px; color: white;" class="material-icons">arrow_forward_ios</span>
+                        </div>
+                        <div class="col-sm-6" style="margin: 0px; padding: 0px;text-align: center;">
+                            <h1 style="font-size: 70px; color: orangered;">CAJA 1</h1>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm">
+                    <div class="row" style="border: 1px solid white; border-radius: 5px;">
+                        <div class="col-sm-5" style="margin: 0px;  padding: 0px;">
+                            <h1 style="font-size: 70px; color: orangered;text-align: center;" id="label2" class="parpadea"></h1>
+                        </div>
+                        <div class="col-sm-1" style="margin: auto 0 auto 0; padding: 0px;">
+                            <span style="font-size: 30px; color: white;" class="material-icons">arrow_forward_ios</span>
+                        </div>
+                        <div class="col-sm-6" style="margin: 0px; padding: 0px;text-align: center;">
+                            <h1 style="font-size: 70px; color: orangered;">CAJA 2</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin: 0 auto 0 auto;">
+                <div class="col-sm">
+                    <div class="row" style="border: 1px solid white; border-radius: 5px;">
+                        <div class="col-sm-5" style="margin: 0px;  padding: 0px;">
+                            <h1 style="font-size: 70px; color: orangered; text-align: center;" id="label3" class="parpadea"></h1>
+                        </div>
+                        <div class="col-sm-1" style="margin: auto 0 auto 0; padding: 0px;">
+                            <span style="font-size: 30px; color: white;" class="material-icons">arrow_forward_ios</span>
+                        </div>
+                        <div class="col-sm-6" style="margin: 0px; padding: 0px;text-align: center;">
+                            <h1 style="font-size: 70px; color: orangered;">CAJA 3</h1>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm">
+                    <div class="row" style="border: 1px solid white; border-radius: 5px;">
+                        <div class="col-sm-5" style="margin: 0px;  padding: 0px;">
+                            <h1 style="font-size: 70px; color: orangered;text-align: center;" id="label4" class="parpadea"></h1>
+                        </div>
+                        <div class="col-sm-1" style="margin: auto 0 auto 0; padding: 0px;">
+                            <span style="font-size: 30px; color: white;" class="material-icons">arrow_forward_ios</span>
+                        </div>
+                        <div class="col-sm-6" style="margin: 0px; padding: 0px;text-align: center;">
+                            <h1 style="font-size: 70px; color: orangered;">PLTF.</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin: 0px; padding: 0px;">
+                <marquee behavior="scroll" direction="left" style="color: antiquewhite; font-size: 2rem;">
+                    {{texto_cotizacion}}</marquee>
+            </div>
+        </div>
+    </div>
+    <p>{{ canal_name|json_script:"room-name" }}</p>
+
+    <script>
+        var vid = document.getElementById('listvideo');
+        vid.volume = 0.6;
+    </script>
+
+    <script>
+        var list = []
+        {% for video in object_list %}
+        list.push("{{video.ruta}}")
+        {% endfor %}
+
+        let lengh = list.length;
+        var n = 0;
+
+        document.getElementById('listvideo').addEventListener('ended', () => {
+            document.getElementById('listvideo').setAttribute('src', "/static/media/" + list[n % lengh] + "");
+            n++;
+        });
+
+    </script>
+
+    <script>
+        const music = new Audio('/static/media/alert/sonido.wav');
+        const roomName = JSON.parse(document.getElementById('room-name').textContent);
+
+        const turnosocket = new WebSocket(
+            'ws://'
+            + window.location.host
+            + '/ws/cliente/'
+            + roomName
+            + '/'
+        );
+
+        turnosocket.onmessage = function (e) {
+            const data = JSON.parse(e.data);
+            if (data.solicitud == "llamado") {
+                if (data.usuario === 'CAJA1') {
+                    music.play();
+                    document.getElementById('label1').innerHTML = data.message
+                }
+                else if (data.usuario === 'CAJA2') {
+                    music.play();
+                    document.getElementById('label2').innerHTML = data.message
+                }
+                else if (data.usuario === 'CAJA3') {
+                    music.play();
+                    document.getElementById('label3').innerHTML = data.message
+                }
+                else if (data.usuario === 'PLTF') {
+                    music.play();
+                    document.getElementById('label4').innerHTML = data.message
+                }
+            }
+        };
+
+        turnosocket.onclose = function (e) {
+            console.error('Chat socket closed unexpectedly');
+        };
+    </script>
+    <script type="text/javascript">
+        var color = "red";
+        function blink() {
+            var blink = document.getElementById('label1');
+            color = (color == '#ffffff') ? "red" : "#ffffff";
+            blink.style.color = color;
+        }
+    </script>
+</body>
+
+</html>

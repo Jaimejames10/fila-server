@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Gestión de Tickets|Reporte</title>
+    {% load static %}
+    <link href="{% static 'css/bootstrap.css' %}" rel="stylesheet" />
+    <link href="{% static 'micss/iconos.css' %}" rel="stylesheet">
+    <link href="{% static 'micss/micss.css' %}" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container-fluid">
+        <nav class="navbar navbar-light bg-light">
+            <div class="container-fluid">
+                <img src="{% static 'img/logo.png' %}" alt="Logo Comarapa" style="width: 20%;">
+                <div class="d-flex">
+                    <a href="{% url 'logout' %}"><span class="material-icons"
+                            style="padding-left: 5%;">logout</span></a>
+                </div>
+            </div>
+        </nav>
+        <br>
+        <div class="row justify-content-center">
+            <div class="col-sm-7 col-md-7">
+                <div class="card">
+                    <div class="car-header" style="text-align: center;">
+                        <h4>Reporte | Tiempo en Caja</h4>
+                    </div>
+                    <hr>
+                    <form method="POST" action="/reporte/generar/">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="generar_reporte">
+                        <div class="card-body">
+                            <div class="row justify-content-center">
+                                <div class="col-sm-4 col-md-4">
+                                    <label for="fechadesde">Fecha desde</label>
+                                    <input type="date" class="form-control" id="fechadesde" name="fecha_desde" required/>
+                                </div>
+                                <div class="col-sm-4 col-md-4">
+                                    <label for="fechahasta">Fecha hasta</label>
+                                    <input type="date" class="form-control" id="fechahasta" name="fecha_hasta" required/>
+                                </div>
+
+                            </div>
+                            <br>
+                            <div class="row justify-content-center">
+                                <div class="col-sm-4" style="text-align: center;">
+                                    <input type="submit" class="btn btn-success" value="Generar Reporte">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <div style="text-align: center; font-size: 2vmin;">
+            <span>&#169 2021 | Cooperativa de Ahorro y Crédito Abierta Comarapa R.L.</span>
+        </div>
+    </footer>
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+    <script src="{% static 'js/wizard-boostrap.js' %}"></script>
+</body>
+
+</html>
